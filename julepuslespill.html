@@ -4143,6 +4143,14 @@ body.mobil .tl-toast{font-size:12.5px;padding:8px 10px}
     } catch (e) { console.info("[toppliste] kunne ikke lagre:", e.message); return false; }
   }
 
+  // ---------- anonym bruksteller (ingen navn, ingen ID) ----------
+  const MOB = !!(window.MOBIL || document.body.classList.contains("mobil"));
+  function tell(hendelse) {
+    if (!RT.url || !RT.key) return;
+    try { fetch(`${RT.url}/rest/v1/besok`, { method: "POST", keepalive: true, headers: { ...hdr(), Prefer: "return=minimal" }, body: JSON.stringify({ side: SPILL, hendelse, mobil: MOB }) }).catch(() => {}); } catch {}
+  }
+  tell("visning");
+
   // ---------- slå sammen: felles + fila + lokale ----------
   function liste() {
     const fraFila = (window.TOPPLISTE_I_FILA || []).filter(r => r && r.spill === SPILL).map(r => ({ ...r, kilde: "fila" }));
@@ -4276,6 +4284,7 @@ body.mobil .tl-toast{font-size:12.5px;padding:8px 10px}
   }
 
   function tilby(v) {
+    tell("ferdig");
     if (!(v.ms >= 3000 && v.ms < 3600000)) return;
     st.ventende = v; st.sendt = null;
     if (SPILL === "adventsreisen") st.nivaa = v.nivaa;
@@ -4283,9 +4292,12 @@ body.mobil .tl-toast{font-size:12.5px;padding:8px 10px}
   }
 
   // ---------- følg med på når et spill blir ferdig ----------
-  let sistK, sistP, klar = false;
+  let sistK, sistP, klar = false, startet = false;
   setInterval(() => {
     const NA = window.__NA; if (!NA) return;
+    const igang = SPILL === "adventsreisen" ? !!(NA.ne && NA.ne.t0 != null && !NA.ne.revealed) : !!(NA.ft && NA.ft.start != null && !NA.ft.auto);
+    if (igang && !startet) tell("start");
+    startet = igang;
     if (SPILL === "adventsreisen") {
       const ne = NA.ne, r = ne && ne.result;
       if (!klar) { sistK = r; klar = true; return; }

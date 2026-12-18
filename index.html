@@ -117,7 +117,9 @@ wc();Xu();Mm();
 // litt feiring når man går inn i et spill
 document.querySelectorAll("a.card").forEach(a=>a.addEventListener("click",e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;e.preventDefault();const r=a.getBoundingClientRect();$u(r.left+r.width/2,r.top+40,!1);setTimeout(()=>location.href=a.href,450)}));
 // rekorden fra topplisten
-const RT=window.NA_RT||{},tid=ms=>{const s=Math.max(0,ms)/1e3,m=Math.floor(s/60);return`${m}:${(s-m*60).toFixed(1).padStart(4,"0").replace(".",",")}`},rens=s=>String(s??"").replace(/[\u0000-\u001f\u007f-\u009f]/g,"").trim().slice(0,24);
+const RT=window.NA_RT||{};
+if(RT.url&&RT.key){try{fetch(`${RT.url}/rest/v1/besok`,{method:"POST",keepalive:true,headers:{apikey:RT.key,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({side:"start",hendelse:"visning",mobil:matchMedia("(pointer:coarse)").matches})}).catch(()=>{})}catch{}}
+const tid=ms=>{const s=Math.max(0,ms)/1e3,m=Math.floor(s/60);return`${m}:${(s-m*60).toFixed(1).padStart(4,"0").replace(".",",")}`},rens=s=>String(s??"").replace(/[\u0000-\u001f\u007f-\u009f]/g,"").trim().slice(0,24);
 document.querySelectorAll(".rekord").forEach(async el=>{if(!RT.url||!RT.key)return;const spill=el.dataset.spill;
  const q=new URLSearchParams({select:"navn,ms,nivaa",spill:"eq."+spill,order:"ms.asc",limit:"1"});if(spill==="adventsreisen")q.set("nivaa","eq.lett");
  try{const r=await fetch(`${RT.url}/rest/v1/toppliste?${q}`,{headers:{apikey:RT.key}});if(!r.ok)return;const [b]=await r.json();
